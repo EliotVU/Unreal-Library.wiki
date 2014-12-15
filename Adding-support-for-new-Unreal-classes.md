@@ -1,6 +1,6 @@
 New classes can be registered using either the UnrealPackage method RegisterClass or the attribute UnrealRegisterClass, if the class resides in the UELib itself. 
 
-In this article we will use the Unreal class UTexture which is the class that represents textures from the Unreal Engine 1, and 2. The support seen in this example is made up to demonstrate how to support new data structures. The actual data structure will vary from game and engine version. 
+In this article we will use the Unreal class UTexture which is the class that represents textures from the Unreal Engine 1, and 2. The support seen in the examples are made up to demonstrate how to support new data structures. The actual data structure may vary from game and engine version. 
 
 # RegisterClass
 With the RegisterClass method you can register new classes dynamically at runtime but it requires more effort to setup and maintain.
