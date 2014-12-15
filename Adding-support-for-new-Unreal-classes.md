@@ -16,7 +16,7 @@ if( package != null )
     package.InitializePackage();
 }
 ```
-Whenever an object of class type UTexture, a new instance of class UMyNewClassName will be created.
+For every object of class type UTexture found in the package a new instance of class UMyNewClassName will be created.
 
 # UnrealRegisterClass
 Registering classes is a lot easier with the UnrealRegisterClass attribute, but be aware that the library only scans for this attribute on classes that reside in the Eliot.UELib.dll.
