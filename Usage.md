@@ -1,23 +1,23 @@
 Loading a Unreal Package
 ==============
-  
+```csharp 
     var package = UnrealLoader.LoadFullPackage( <PATH_TO_PACKAGE>, System.IO.FileAccess.Read );
-    
+```    
 Iterating its objects
 ==============    
 
 After having loaded a package you can do the following:
-
+```csharp 
     foreach( UObject obj in package.Objects )
     {
       Console.WriteLine( "Name: {0}, Class: {1}, Outer: {2}", obj.Name, obj.Class.Name, obj.Outer.Name );
     }
-    
+```    
 Loading a Unreal Package with custom classes
 ==============  
   
 This code will first load a package and deserialize its summary, then bind every occurrence of class "UTexture" to your "UMyTexture" class, and then deserialize the whole package.
-  
+```csharp   
     var package = UnrealLoader.LoadPackage( <PATH_TO_PACKAGE>, System.IO.FileAccess.Read );
     if( package != null )
     {
@@ -30,23 +30,22 @@ This code will first load a package and deserialize its summary, then bind every
     public class UMyTexture : UObject
     {
     }
-    
-    
+```        
 Decompiling an Object
 ==============
 
 You can get the programming-friendly contents of any object by calling its "Decompile()" method:
-
+```csharp 
     // public UObject FindObject( string objectName, Type type, bool checkForSubclass = false )
     var obj = package.FindObject( <OBJECT_NAME>, typeof(<OBJECT_CLASS>) );
     if( obj != null )
     {
       Console.WriteLine( obj.Decompile() );
     }
-    
+```    
     
 Extending the output of "Decompile()":
-
+```csharp 
     public class UMyTexture : UObject
     {
         public override string Decompile()
@@ -55,9 +54,9 @@ Extending the output of "Decompile()":
             return output + "\r\n\tUMyTexture has its own decompile output!";       
         }
     }
-    
+```    
 Teaching UMyTexture its binary structure:
-
+```csharp 
     public class UMyTexture : UObject
     {
         private int _MipMapCount;
@@ -74,12 +73,12 @@ Teaching UMyTexture its binary structure:
             return "Mip Maps: " + _MipMapCount;   
         }
     }
-    
+```    
 Note: The above UTexture implementation assumes the binary structure of Unreal Engine 2 games. (It is quite different for UDK and not official supported by the library, but you can do so using the example given.)
 
 Scanning packages for Assets
 ==============
-
+```csharp 
     var textures = new List<UObject>();
     var sounds = new List<UObject>();
 
@@ -104,7 +103,7 @@ Scanning packages for Assets
     {
         Console.WriteLine( "Reference for texture {0} is {2}'{1}'", tex.Name, tex.GetOuterGroup(), tex.GetClassName() );
     }
-
+```
 
 The above code would first scan every object in the package for objects of class Texture and Sound and its UE3 equivalent. Organizing each object into its own list. Then each sound and texture reference will be written to the console. This can particually be useful in cases you want to make a tool that provides a searchable list of assets such as the Content Browser in UnrealEd but with the advantage of performance, or as an addition feature for UnrealScript text editors as an autcomplete suggestion!
 
@@ -112,7 +111,7 @@ Output of function "Max" would be written as "Function'Object.Max".
 
 UObject API
 ==============
-
+```csharp 
     string              Name                The name of the object.
     UObject             Class               The class of the object. Use Class.Name to get the class's name.
     UObject             Outer               The outer of this object. Function "Max" outer would be "Object". Use Outer.Name to get the outer's name.
@@ -125,3 +124,4 @@ UObject API
     function    GetBufferSize()     Returns the size this object consumes in the package's stream.      
     function    HasObjectFlag()     Returns true if object is masked with specified flag(s).
     function    IsClassType()       Returns true if object is of class e.g. "SoundCue".
+```
