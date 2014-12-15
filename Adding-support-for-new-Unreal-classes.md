@@ -99,7 +99,8 @@ Disclaimer: UTexture exists already within the UELib although support is strictl
 
         public UTexture()
         {
-            // Optimization, means don't call Deserialize automatically, has to be called by explicit using the BeginDeserializing method.
+            // Optimization, means don't call Deserialize automatically, 
+            // - has to be called by explicit using the BeginDeserializing method.
             ShouldDeserializeOnDemand = true;
         }
 
@@ -139,7 +140,9 @@ Disclaimer: UTexture exists already within the UELib although support is strictl
                     stream.Seek( opos, System.IO.SeekOrigin.Begin );
                 }
 
-                // Pixels structure varies based on the Format's property value which can be read from the "Owner" as "Owner.Properties.Find( "Format" ).Decompile()"
+                // Pixels structure varies based on the Format's property value,
+                // - which can be read from the "Owner" 
+                // - as "Owner.Properties.Find( "Format" ).Decompile()"
                 int mipMapSize = stream.ReadIndex();
                 Pixels = new int[mipMapSize];
             }
@@ -166,7 +169,9 @@ Return some data:
         var output = String.Empty;
         output = "Properties:";
 
-        output += "\tFormat: " + (formatProp != null ? formatProp.Decompile() : "None") + ";";
+        output += "\tFormat: " + 
+            (formatProp != null ? formatProp.Decompile() : "None") + 
+        ";";
         return output;
     }
 
