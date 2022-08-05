@@ -1,127 +1,104 @@
-Loading a Unreal Package
-==============
-```csharp 
-    var package = UnrealLoader.LoadFullPackage( <PATH_TO_PACKAGE>, System.IO.FileAccess.Read );
-```    
-Iterating its objects
-==============    
+# Loading an Unreal Package
 
-After having loaded a package you can do the following:
-```csharp 
-    foreach( UObject obj in package.Objects )
-    {
-      Console.WriteLine( "Name: {0}, Class: {1}, Outer: {2}", obj.Name, obj.Class.Name, obj.Outer.Name );
-    }
-```    
-Loading a Unreal Package with custom classes
-==============  
-  
-This code will first load a package and deserialize its summary, then bind every occurrence of class "UTexture" to your "UMyTexture" class, and then deserialize the whole package.
-```csharp   
-    var package = UnrealLoader.LoadPackage( <PATH_TO_PACKAGE>, System.IO.FileAccess.Read );
-    if( package != null )
-    {
-        package.RegisterClass( "UTexture", typeof(UMyTexture) );
-        package.InitializePackage();
-    }
-    
-    ...
-    
-    public class UMyTexture : UObject
-    {
-    }
-```        
-Decompiling an Object
-==============
+```csharp
+    var package = UnrealLoader.LoadPackage(@"C:\Path\Package.upk", System.IO.FileAccess.Read);
+    Console.WriteLine($"Version: {package.Summary.Version}");
+```
 
-You can get the programming-friendly contents of any object by calling its "Decompile()" method:
-```csharp 
-    // public UObject FindObject( string objectName, Type type, bool checkForSubclass = false )
-    var obj = package.FindObject( <OBJECT_NAME>, typeof(<OBJECT_CLASS>) );
-    if( obj != null )
-    {
-      Console.WriteLine( obj.Decompile() );
-    }
-```    
-    
-Extending the output of "Decompile()":
-```csharp 
-    public class UMyTexture : UObject
-    {
-        public override string Decompile()
-        {
-            var output = base.Decompile();
-            return output + "\r\n\tUMyTexture has its own decompile output!";       
-        }
-    }
-```    
-Teaching UMyTexture its binary structure:
-```csharp 
-    public class UMyTexture : UObject
-    {
-        private int _MipMapCount;
-        
-        protected override void Deserialize()
-        {
-            base.Deserialize();
-            
-            _MipMapCount = _Buffer.ReadIndex();
-        }
-        
-        public override string Decompile()
-        {
-            return "Mip Maps: " + _MipMapCount;   
-        }
-    }
-```    
-Note: The above UTexture implementation assumes the binary structure of Unreal Engine 2 games. (It is quite different for UDK and not official supported by the library, but you can do so using the example given.)
+## Loading objects
 
-Scanning packages for Assets
-==============
-```csharp 
-    var textures = new List<UObject>();
-    var sounds = new List<UObject>();
+Loading a package does not come with loaded objects by default, to do so we can call a helper method to initialize all objects:
 
-    foreach( UObject obj in package.Objects )
-    {
-        if( obj.IsClassType( "Texture" ) || obj.IsClassType( "Texture2D" ) )
-        {
-            textures.Add( obj );
-        }
-        else if( obj.IsClassType( "Sound" ) || obj.IsClassType( "SoundCue" ) )
-        {
-            sounds.Add( obj ); 
-        }
-    }
+```csharp
+    // Initializes the registered classes, constructs and deserializes(loads) the package objects.
+    package.InitializePackage();
 
-    foreach( var snd in sounds )
+    // Now we can iterate all loaded objects, but beware! This includes fake-import objects.
+    foreach (var obj in package.Objects)
     {
-        Console.WriteLine( "Reference for sound {0} is {2}'{1}'", snd.Name, snd.GetOuterGroup(), snd.GetClassName() );
-    }
-
-    foreach( var tex in textures )
-    {
-        Console.WriteLine( "Reference for texture {0} is {2}'{1}'", tex.Name, tex.GetOuterGroup(), tex.GetClassName() );
+        Console.WriteLine($"Name: {obj.Name}");
+        Console.WriteLine($"Class: {obj.Class?.Name}");
+        Console.WriteLine($"Outer: {obj.Outer}");
     }
 ```
 
-The above code would first scan every object in the package for objects of class Texture and Sound and its UE3 equivalent. Organizing each object into its own list. Then each sound and texture reference will be written to the console. This can particually be useful in cases you want to make a tool that provides a searchable list of assets such as the Content Browser in UnrealEd but with the advantage of performance, or as an addition feature for UnrealScript text editors as an autcomplete suggestion!
+## Implementing a custom class
 
-Output of function "Max" would be written as "Function'Object.Max".
+By default the call to InitializePackage() class will register all compile-time defined UnrealClasses, but say we want to add support for an UnrealClass ourselves, then we'll have to register the specialized type before we initialize the package.
 
-UObject API
-==============
-```csharp 
-    string              Name                The name of the object.
-    UObject             Class               The class of the object. Use Class.Name to get the class's name.
-    UObject             Outer               The outer of this object. Function "Max" outer would be "Object". Use Outer.Name to get the outer's name.
-    UDefaultProperty    Properties          Properties of this object. That is what you see as "DefaultProperties" in UnrealScript classes.
-    UnrealPackage       Package             The package of this object.
-    
-    function    Decompile()         Returns the output of this object. As experienced in UE Explorer "View Object".
-    function    CopyBuffer()        Returns a copy of bytes of this object.
-    function    GetBufferPosition() Returns the position whereas this object resides in the package's stream.
-    function    GetBufferSize()     Returns the size this object consumes in the package's stream.      
-    function    HasObjectFlag()     Returns true if object is masked with specified flag(s).
-    function    IsClassType()       Returns true if object is of class e.g. "SoundCue".
+```csharp
+    var package = UnrealLoader.LoadPackage(@"C:\Path\Package.upk", System.IO.FileAccess.Read);
+    if (package != null)
+    {
+        package.AddClassType("UTexture2D", typeof(UTexture2D));
+        package.InitializePackage();
+    }
+```
+
+The class:
+
+```csharp
+    // An implementation for the UTexture2D class introduced in Unreal Engine 3.
+    // This class's implementation is fictional and does not represent the actual object's format.
+    // This is only to be used as an example.
+    public class UTexture2D : UObject
+    {
+        public int SomeInteger;
+
+        /** 
+         * When a package is being initialized (i.e. InitializePackage()) each object will be constructed and begin its deserialization process.
+         * In this function we can handle the deserialization of the particular object. 
+         * A class-wide _Buffer property is accessible within this method, giving you access to the entire object's stream.
+         */
+        protected override void Deserialize()
+        {
+            // All UnrealClasses inherit the UObject's format, this may contain data like ScriptProperties(read DefaultProperties).
+            base.Deserialize();
+
+            // Here we can handle the format that could be specific to UTexture2D.
+            SomeInteger = _Buffer.ReadInt32();
+
+            // Record the field information.
+            // This is a helper function to record the data that we just read, this data can then be displayed in the "Hex Viewer" in UE Explorer.
+            Record(nameof(SomeInteger), SomeInteger);
+        }
+
+        /** This function is how UE Explorer grabs the text-output of an object. */
+        public override string Decompile()
+        {
+            return $"Sucessfully decompiled! \n\r We got some non exciting data: {SomeInteger}";
+        }
+    }
+```
+
+## Extending the library classes
+
+Say we instead want to implement a custom UnrealClass as part of the library itself, thanks to C# attributes we can do so easily by adding the UnrealRegisterClass attribute to the class's declaration.
+
+Like so:
+
+```csharp
+    [UnrealRegisterClass]
+    public class UTexture2D : UObject
+    {
+    }
+```
+
+Just make sure that the class (.cs) file is part of the UELib solution!
+
+## Retrieving an object
+
+Assuming we have a loaded package with the particular object of our type.
+
+```csharp
+    var myTextureObj = package.FindObject<UTexture2D>("Name of the texture object");
+    if(myTextureObj != null)
+    {
+        // Ensure that the object has been loaded by invoking the deserialization process.
+        myTextureObj.BeginDeserializing();
+
+        var output = myTextureObj.Decompile();
+        Console.WriteLine(output);
+        Console.WriteLine($"SomeInteger: {myTextureObj.SomeInteger}");
+    }
 ```
