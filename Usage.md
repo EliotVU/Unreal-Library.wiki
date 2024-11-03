@@ -30,7 +30,7 @@ By default the call to InitializePackage() class will register all compile-time 
     var package = UnrealLoader.LoadPackage(@"C:\Path\Package.upk", System.IO.FileAccess.Read);
     if (package != null)
     {
-        package.AddClassType("UTexture2D", typeof(UTexture2D));
+        package.AddClassType("Texture2D", typeof(UTexture2D));
         package.InitializePackage();
     }
 ```
